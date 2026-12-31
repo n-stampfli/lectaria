@@ -15,7 +15,7 @@ It is a web app you start yourself and open in a browser. There is no desktop in
 - Markdown notes with `[[wikilinks]]`, backlinks, tags, callouts, task lists and Mermaid diagrams.
 - A graph of all notes (2D and 3D), full-text search, subjects and semesters.
 - Review cards with spaced repetition, built from notes you write about single terms.
-- Text of the slides for search (needs poppler-utils; picture-only slides also need tesseract).
+- **Reads the text on your slides (OCR)**, so search finds words that are only in a picture. Slides with real text need poppler-utils; slides that are only pictures or scans are read with tesseract (German and English).
 - Works without any AI. That is the default. If you want one, plug in your own on the Settings page: a local model server (Ollama, LM Studio) or any OpenAI-compatible API.
 - A stdio MCP server (`lectaria mcp`) so an AI tool of your choice can read, and if you allow it write, your notes.
 
@@ -23,10 +23,13 @@ It is a web app you start yourself and open in a browser. There is no desktop in
 
 ## Install and start
 
-You need Linux, [Rust](https://rustup.rs) 1.100.1 or newer, a C compiler (for the `ring` crate) and GNU coreutils. The browser libraries are already in `static/vendor/`, so no Node or Python is needed to run it.
+You need Linux, [Rust](https://rustup.rs) 1.100.1 or newer, a C compiler (for the `ring` crate), GNU coreutils and the time zone data (`tzdata`); an AI server reached over HTTPS also needs `ca-certificates`. The browser libraries are already in `static/vendor/`, so no Node or Python is needed to run it.
 
 ```sh
-# Debian or Ubuntu, optional: slide text, OCR and diagram detection
+# Debian or Ubuntu: what it needs (curl is for installing Rust)
+sudo apt install build-essential git curl coreutils tzdata ca-certificates
+
+# optional: slide text, OCR and diagram detection
 sudo apt install poppler-utils tesseract-ocr tesseract-ocr-eng tesseract-ocr-deu
 
 git clone https://github.com/n-stampfli/lectaria.git
@@ -37,7 +40,7 @@ VAULT_DIR=example-vault ./target/release/lectaria
 
 Open <http://127.0.0.1:8765/>. `example-vault/` holds a few invented notes. Start the program from the repository folder: it looks for `static/`, `config/` and `scripts/vendor.lock` there.
 
-It starts read-only. To edit, add `NOTES_APP_WRITE=1`:
+The program runs in the foreground; stop it with Ctrl+C. It starts read-only. To edit, stop it and start it again with `NOTES_APP_WRITE=1`:
 
 ```sh
 cp -r example-vault /tmp/try-vault
@@ -47,6 +50,8 @@ VAULT_DIR=/tmp/try-vault NOTES_APP_WRITE=1 ./target/release/lectaria
 **Before you point it at your own notes, make a backup**, especially with editing on.
 
 **There is no login.** Lectaria listens on `127.0.0.1` only. If you make it reachable from other machines, put it behind a proxy that asks for a password, and add the proxy's host name to `NOTES_APP_ALLOWED_HOSTS`.
+
+Lectaria keeps its own data under its older name `notes-app`: `~/.config/notes-app`, `~/.cache/notes-app` and `.notes-app` in your notes folder.
 
 Settings are environment variables, all listed in [.env.example](.env.example). Subjects and semesters are edited on the Settings page; until the first save, `config/settings.example.json` is used.
 
