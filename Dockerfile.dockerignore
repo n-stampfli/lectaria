@@ -1,0 +1,13 @@
+**
+!Cargo.toml
+!Cargo.lock
+!THIRD-PARTY.md
+!LICENSE
+!src/
+!src/**
+!config/
+!config/settings.example.json
+!static/
+!static/**
+!scripts/
+!scripts/vendor.lock

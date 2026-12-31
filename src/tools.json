@@ -1,0 +1,250 @@
+[
+  {
+    "name": "list_notes",
+    "description": "List notes (path, title, subject, semester, modified time), optionally inside one folder.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "folder": {
+          "type": "string",
+          "description": "Vault-relative folder; empty = whole vault"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2000,
+          "default": 500
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "read_note",
+    "description": "Read one note: its Markdown text, its hash (needed for write_note), outgoing links, backlinks, subject and semester. `path` may also be a note name as in a [[wikilink]].",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "Vault-relative note path, e.g. 'Topics/Graph Theory.md'"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "search_notes",
+    "description": "Full-text search. Every word must occur in the note name or text (case- and umlaut-form-insensitive). Returns paths with a snippet, best first.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 20
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "get_backlinks",
+    "description": "Notes that link to this note (backlinks), and the notes it links to.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "Vault-relative note path, e.g. 'Topics/Graph Theory.md'"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "read_canvas",
+    "description": "Read one canvas (.canvas, M10): its slides (page, image file, the slide's full text: words from the PDF, or OCR for picture-only slides, capped per slide and marked if cut) and every box (text or picture) with the slide it belongs to: slide file, page, tag 'Slide N', x/y relative to the slide (0..1 = on it), the nearest slide text, and how the link was made (arrow = exact, overlap = on the slide, nearest = beside it). Boxes in reading order.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "Vault-relative canvas path, e.g. 'Lectures/StrafR-AT-03.canvas'"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "recent_ai_changes",
+    "description": "The AI change log, newest first: which AI changed which note, when, why, with a diff.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
+          "default": 20
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "write_note",
+    "description": "Replace a note's whole text. base_hash must be the hash from read_note; if the note changed since, nothing is written and the error carries current_text and current_hash.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "Vault-relative note path, e.g. 'Topics/Graph Theory.md'"
+        },
+        "text": {
+          "type": "string"
+        },
+        "base_hash": {
+          "type": "string",
+          "description": "hash from read_note"
+        },
+        "reason": {
+          "type": "string",
+          "description": "One sentence for the user: why this change (shown in the AI change log)"
+        }
+      },
+      "required": [
+        "path",
+        "text",
+        "base_hash"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "append_to_note",
+    "description": "Add text at the end of a note (starts on a new line). base_hash is optional: without it the text is added to whatever the note holds now.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "Vault-relative note path, e.g. 'Topics/Graph Theory.md'"
+        },
+        "text": {
+          "type": "string"
+        },
+        "base_hash": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string",
+          "description": "One sentence for the user: why this change (shown in the AI change log)"
+        }
+      },
+      "required": [
+        "path",
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "create_note",
+    "description": "Create a new note. Never overwrites: fails if the name exists (also with other upper/lower case). Folders are created as needed.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "Vault-relative note path, e.g. 'Topics/Graph Theory.md'"
+        },
+        "text": {
+          "type": "string",
+          "default": ""
+        },
+        "reason": {
+          "type": "string",
+          "description": "One sentence for the user: why this change (shown in the AI change log)"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  }
+]

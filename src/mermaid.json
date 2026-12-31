@@ -1,0 +1,1 @@
+{"type": "object", "properties": {"mermaid": {"type": "string", "description": "Mermaid code without fences"}}, "required": ["mermaid"], "additionalProperties": false}

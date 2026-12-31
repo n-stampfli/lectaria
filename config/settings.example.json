@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "ignore": [],
+  "groups": [
+    {"name": "Courses", "color": "#1d4ed8"},
+    {"name": "Other", "color": "#64748b"}
+  ],
+  "default_group": "Other",
+  "current_semester": "Autumn 2026",
+  "semesters": [
+    {"name": "Autumn 2026", "start": "2026-09-14"}
+  ],
+  "subjects": [
+    {"name": "Cell Biology", "group": "Courses", "semester": "Autumn 2026", "folders": ["Cell Biology"]},
+    {"name": "Linear Algebra", "group": "Courses", "semester": "Autumn 2026", "folders": ["Linear Algebra"]},
+    {"name": "Astronomy", "group": "Courses", "semester": "Autumn 2026", "folders": ["Astronomy"]},
+    {"name": "Garden", "group": "Other", "folders": ["Garden"]}
+  ]
+}

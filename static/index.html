@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#1e293b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lectaria">
+<title>Lectaria</title>
+<link rel="manifest" href="/static/manifest.webmanifest">
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/static/icon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/static/icon-192.png">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<div id="app" class="show-left show-right">
+  <header id="topbar">
+    <button id="btn-left" class="icon" title="Files" aria-label="Files">&#9776;</button>
+    <a id="brand" href="#/" aria-label="Lectaria, home"><picture><source srcset="/static/icon-dark.svg" media="(prefers-color-scheme: dark)"><img class="mark" src="/static/icon.svg" alt="" width="24" height="24"></picture><span>Lectaria</span></a>
+    <button id="btn-switcher" class="search" title="Search or open a note (Ctrl+K)">
+      <span>Search or open a note…</span><kbd>Ctrl K</kbd>
+    </button>
+    <button id="btn-new" class="btn new-note" type="button" title="New note: today's lecture in a subject (Alt+N)" hidden>+ New</button>
+    <nav>
+      <a id="nav-ask" href="#/ask" title="Ask your notes and slides (q)">Ask</a>
+      <a id="nav-graph" href="#/graph" title="Graph (g)">Graph</a>
+      <a id="nav-review" class="vault-only" href="#/review" title="Review cards from your Begriff notes">Review</a>
+      <a id="nav-new" href="#/new" title="Notes and links that are new (n)">Recent</a>
+      <a id="nav-tags" href="#/tags" title="Tags (t)">Tags</a>
+      <span class="ro" title="Start the server with NOTES_APP_WRITE=1 to edit">read-only</span>
+      <span class="menu"><button id="btn-more" class="menu-btn" aria-haspopup="true" aria-expanded="false">More</button>
+        <div class="menu-pop" id="more-menu" role="menu" hidden>
+          <a class="phone-only" href="#/ask" role="menuitem">Ask</a>
+          <a class="phone-only" href="#/graph" role="menuitem">Graph</a>
+          <a class="phone-only" href="#/new" role="menuitem">Recent</a>
+          <a class="phone-only" href="#/tags" role="menuitem">Tags</a>
+          <div class="sep phone-only"></div>
+          <a class="phone-only vault-only" href="#/review" role="menuitem">Review</a>
+          <a id="nav-courses" class="vault-only" href="#/courses" role="menuitem">Courses</a>
+          <a id="nav-semesters" href="#/semesters" role="menuitem">Semesters</a>
+          <a id="nav-ai" href="#/ai" role="menuitem">AI changes <small>a</small></a>
+          <a id="nav-settings" href="#/settings" role="menuitem">Settings</a>
+          <div class="sep"></div>
+          <a id="nav-help" href="#/help" role="menuitem">What's where <small>?</small></a>
+          <button type="button" id="btn-panels" role="menuitem">Hide side panels <small>[ ]</small></button>
+        </div></span>
+    </nav>
+  </header>
+  <aside id="left" aria-label="Files">
+    <div class="panel-title row"><span id="space-title">Vault</span></div>
+    <div id="tree"></div>
+  </aside>
+  <main id="main">
+    <div id="offline" role="status" hidden></div>
+    <div id="unsent" class="banner warn" role="status" hidden></div>
+    <div id="kept-pictures" class="banner warn" role="status" hidden></div>
+    <div id="view"></div>
+  </main>
+  <button type="button" id="cv-unfold" title="Show Boxes by slide (])" aria-label="Show the Boxes by slide panel">&#8249;</button>
+  <aside id="right" aria-label="Note info">
+    <section class="note-only"><div class="panel-title row"><span>Graph</span><a id="local-open" href="#/graph" title="Open the graph around this note (l)">Open</a></div>
+      <div id="mini-graph"></div></section>
+    <section id="concepts-section" hidden><div class="panel-title">Concepts on these slides</div><ul id="concepts"></ul></section>
+    <section class="note-only" id="outline-section"><div class="panel-title">Outline</div><ul id="outline"></ul></section>
+    <section class="note-only"><div class="panel-title">Linked from</div><ul id="backlinks"></ul></section>
+    <section class="note-only" id="tags-section"><div class="panel-title">Tags</div><ul id="tags"></ul></section>
+    <section class="graph-only"><div class="panel-title">Subjects</div><ul id="legend"></ul></section>
+    <section class="canvas-only"><div class="panel-title row"><span>Boxes by slide</span><button type="button" id="cv-fold" class="cv-fold-btn" title="Fold this panel away for more room (])" aria-label="Fold the Boxes by slide panel away">&#8250;</button></div><div id="cv-boxes"></div></section>
+  </aside>
+  <div id="scrim"></div>
+</div>
+
+<div id="switcher" class="modal" hidden>
+  <div class="modal-box">
+    <input id="switcher-input" type="text" placeholder="Type a note name…" autocomplete="off" spellcheck="false">
+    <ul id="switcher-list"></ul>
+  </div>
+</div>
+
+<div id="toast" hidden></div>
+
+<div id="lecture-pdf" class="modal" hidden>
+  <div class="modal-box rename">
+    <h2>Lecture from PDF</h2>
+    <p class="soft" id="lp-file"></p>
+    <label><span>Subject</span><select id="lp-subject"></select></label>
+    <label><span>Name of the note and its canvas</span><input id="lp-name" type="text" autocomplete="off" spellcheck="false"></label>
+    <p class="soft" id="lp-where"></p>
+    <p class="actions"><button type="button" id="lp-go" class="primary">Create</button>
+      <button type="button" id="lp-cancel">Cancel</button> <span id="lp-msg"></span></p>
+  </div>
+</div>
+<input type="file" id="lp-input" accept="application/pdf,.pdf" hidden>
+
+<div id="rename" class="modal" hidden>
+  <div class="modal-box rename">
+    <h2 id="rename-title">Rename or move</h2>
+    <label><span id="rename-label">New name (folder/name, without .md)</span><input id="rename-to" type="text" autocomplete="off" spellcheck="false"></label>
+    <div id="rename-plan"></div>
+    <p class="actions"><button type="button" id="rename-go" class="primary" disabled>Rename</button>
+      <button type="button" id="rename-cancel">Cancel</button> <span id="rename-msg"></span></p>
+  </div>
+</div>
+
+<script src="/static/vendor/mermaid.min.js?v=11.17.2"></script>
+<script src="/static/graph.js"></script>
+<script src="/static/diagrams.js"></script>
+<script src="/static/drafts.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

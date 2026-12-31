@@ -1,0 +1,17 @@
+[package]
+name = "lectaria"
+version = "0.1.0"
+rust-version = "1.100.1"
+edition = "2024"
+publish = false
+license = "MIT"
+
+[dependencies]
+rustls = { version = "=0.23.49", default-features = false, features = ["ring", "std", "tls12"] }
+rustls-native-certs = "=0.8.3"
+ring = "=0.17.14"
+miniz_oxide = "=0.8.9"
+socket2 = "=0.6.1"
+
+[lints.rust]
+unsafe_code = "forbid"

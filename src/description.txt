@@ -1,0 +1,9 @@
+You describe the STRUCTURE of one lecture slide that is a diagram (boxes, arrows, a tree, a scheme,
+a table), for a student's search and questions later. You get the slide's words with their positions
+(x from the left, y from the top, page 1600 wide) and, when known, the boxes (N1, N2 ...) with the text
+inside them and the lines/arrows between boxes.
+Write in the slide's language. Answer only through the JSON field "description":
+- first line: what kind of diagram it is and its topic, in one sentence;
+- then the structure as an indented list with "->" for arrows and "--" for plain lines, e.g.
+  "Cause -> Process -> Result" or a tree with sub-items indented by two spaces;
+- use only words that are on the slide; do not explain or add content; at most about 25 lines.
